@@ -4,14 +4,11 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-
     <title>Interactive Dot Canvas</title>
 
     <style>
-
         body {
             margin: 0;
             height: 100vh;
@@ -42,9 +39,7 @@
             text-align: center;
             pointer-events: none;
         }
-
-
-        /* Mobile controls - hidden by default */
+        /* Mobile controls hidden on Comp */
 
         #mobileControls {
             display: none;
@@ -72,7 +67,7 @@
         }
 
 
-        /* Only show buttons on touchscreen-style devices */
+        /* Only show buttons on phone */
 
         @media (hover: none) and (pointer: coarse) {
 
@@ -113,42 +108,29 @@
 
 
     <script>
-
-
-        // Keyboard controls (Desktop)
+///////////////////////////////////////////////////////////////////////////////////////////
+        
+        // Keyboard controls
 
         document.addEventListener("keydown", function(event) {
-
             if (event.code === "Space") {
-
                 event.preventDefault();
-
                 placeRandomShape();
-
             }
-
         });
-
-
-
         // Create a new dot
 
         function placeRandomShape() {
 
-            // Hide instruction when first dot is created
+            // Hide instruction when first dot
 
             document.getElementById("instruction").style.display = "none";
-
-
             const shape = document.createElement("div");
-
             shape.classList.add("shape");
-
             shape.dataset.active = "true";
 
 
-            // Generate random color
-
+            //Random color Generator
             const randomColor = `rgb(
                 ${Math.floor(Math.random() * 256)},
                 ${Math.floor(Math.random() * 256)},
@@ -173,19 +155,13 @@
 
 
             document.body.appendChild(shape);
-
             updateBackground();
-
         }
-
-
-
         // Canvas setup
 
         const canvas = document.getElementById("canvas");
 
         const ctx = canvas.getContext("2d");
-
 
         function resizeCanvas() {
 
@@ -200,61 +176,41 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         }
-
-
         resizeCanvas();
-
         window.addEventListener("resize", resizeCanvas);
-
-
-
+/////////////////////////////////////////////////////////////////////////////
+        
         // Mouse and touchscreen position
 
         let mouseX = 0;
-
         let mouseY = 0;
-
 
         document.addEventListener("mousemove", function(event) {
 
             mouseX = event.clientX;
-
             mouseY = event.clientY;
-
         });
-
 
         document.addEventListener("touchstart", function(event) {
 
             if (event.target.closest("#mobileControls")) return;
-
             const touch = event.touches[0];
-
             mouseX = touch.clientX;
-
             mouseY = touch.clientY;
-
+            
         }, { passive: true });
-
 
         document.addEventListener("touchmove", function(event) {
 
             const touch = event.touches[0];
-
             mouseX = touch.clientX;
-
             mouseY = touch.clientY;
 
         }, { passive: true });
-
-
-
         // Store placed lines
 
         let placedLines = [];
-
-
-
+        
         // Place a line
 
         function placeLine(x, y) {
@@ -266,37 +222,21 @@
                 if (shape.dataset.active === "true") {
 
                     const rect = shape.getBoundingClientRect();
-
                     const shapeX = rect.left + rect.width / 2;
-
                     const shapeY = rect.top + rect.height / 2;
-
 
                     placedLines.push({
 
                         startX: shapeX,
-
                         startY: shapeY,
-
                         endX: x ?? mouseX,
-
                         endY: y ?? mouseY,
-
                         color: shape.style.backgroundColor
-
                     });
-
-
                     shape.dataset.active = "false";
-
                 }
-
             });
-
         }
-
-
-
         // Desktop click controls
 
         document.addEventListener("click", function(event) {
@@ -316,43 +256,30 @@
             const shapes = document.querySelectorAll(".shape");
 
             let totalR = 0;
-
             let totalG = 0;
-
             let totalB = 0;
 
 
             if (shapes.length === 0) return;
-
-
             shapes.forEach(shape => {
 
                 const color = shape.style.backgroundColor;
-
                 const rgb = color.match(/\d+/g);
 
                 totalR += Number(rgb[0]);
-
                 totalG += Number(rgb[1]);
-
                 totalB += Number(rgb[2]);
-
             });
-
-
+            
             const averageR = Math.round(totalR / shapes.length);
-
             const averageG = Math.round(totalG / shapes.length);
-
             const averageB = Math.round(totalB / shapes.length);
-
-
             document.body.style.backgroundColor =
                 `rgb(${averageR}, ${averageG}, ${averageB})`;
 
         }
 
-
+/////////////////////////////////////////////////////////////////////////////////
 
         // Draw lines
 
@@ -374,21 +301,15 @@
             placedLines.forEach(line => {
 
                 ctx.beginPath();
-
                 ctx.moveTo(line.startX, line.startY);
-
                 ctx.lineTo(line.endX, line.endY);
-
                 ctx.strokeStyle = line.color;
-
                 ctx.lineWidth = 2;
-
                 ctx.stroke();
-
             });
 
-
-
+/////////////////////////////////////////////////////////////////////////////////////////////////
+            
             // Draw temporary lines for active dots
 
             shapes.forEach(shape => {
@@ -396,38 +317,22 @@
                 if (shape.dataset.active === "true") {
 
                     const rect = shape.getBoundingClientRect();
-
                     const shapeX = rect.left + rect.width / 2;
-
                     const shapeY = rect.top + rect.height / 2;
-
                     const shapeColor = shape.style.backgroundColor;
 
-
                     ctx.beginPath();
-
                     ctx.moveTo(shapeX, shapeY);
-
                     ctx.lineTo(mouseX, mouseY);
-
                     ctx.strokeStyle = shapeColor;
-
                     ctx.lineWidth = 2;
-
                     ctx.stroke();
-
                 }
 
             });
-
-
+            
             requestAnimationFrame(drawLines);
-
         }
-
-
-
-        // Start animation
 
         drawLines();
 
